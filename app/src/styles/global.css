@@ -702,4 +702,41 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  /* OpenBeats APK-parity visual preferences */
+  html[data-reduce-motion='true'] *,
+  html[data-reduce-motion='true'] *::before,
+  html[data-reduce-motion='true'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  html[data-reduce-blur='true'] * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  html[data-disable-blend='true'] [data-tint] {
+    --page-tint: var(--pageBG) !important;
+  }
+
+  .openbeats-top-blur {
+    display: none;
+  }
+  html[data-progressive-blur='true'] .openbeats-top-blur {
+    display: block;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+  }
+  html[data-glass-perf='true'] .openbeats-top-blur {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  html[data-liquid-glass='false'] {
+    --glassMaterialBackdropFilter: none;
+  }
 }

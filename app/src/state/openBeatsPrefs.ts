@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 export type PlayerIntegrationTier = 'account_import' | 'link_only' | 'preference_only';
+export type AppFontChoice = 'dm-sans' | 'system' | 'inter' | 'mono';
 
 export interface KnownAudioPlayer {
   id: string;
@@ -18,6 +19,13 @@ export interface AccentPreset {
   darkRgb: string;
   lightRgb: string;
 }
+
+export const APP_FONT_OPTIONS: readonly { value: AppFontChoice; label: string; stack: string }[] = [
+  { value: 'dm-sans', label: 'DM Sans', stack: "'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
+  { value: 'system', label: 'System UI', stack: "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" },
+  { value: 'inter', label: 'Inter / Clean', stack: "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif" },
+  { value: 'mono', label: 'Studio Mono', stack: "ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace" },
+];
 
 export const DISCOVERY_STYLES: readonly string[] = [
   'Pop', 'Hip-hop', 'Indie', 'Electronic', 'Rock',
@@ -209,6 +217,24 @@ interface PersistedPrefs {
   preferredGenres: string[];
   preferredPlayers: string[];
   accentPreset: string;
+  userName: string;
+  onboardingComplete: boolean;
+  // Content Preferences (APK parity)
+  homeSpeedDial: boolean;
+  hideRecents: boolean;
+  hideHomeVideos: boolean;
+  hideTopPicks: boolean;
+  hideHomeMoods: boolean;
+  squareVideoThumbnails: boolean;
+  // Appearance (APK parity)
+  appFont: AppFontChoice;
+  reduceAnimation: boolean;
+  reduceDynamicBlur: boolean;
+  disableBlendEffects: boolean;
+  liquidGlass: boolean;
+  glassPerformance: boolean;
+  progressiveBlur: boolean;
+  showTotalDuration: boolean;
 }
 
 const DEFAULT_PREFS: PersistedPrefs = {
@@ -216,18 +242,51 @@ const DEFAULT_PREFS: PersistedPrefs = {
   preferredGenres: [],
   preferredPlayers: [],
   accentPreset: 'default',
+  userName: '',
+  onboardingComplete: false,
+  homeSpeedDial: false,
+  hideRecents: false,
+  hideHomeVideos: false,
+  hideTopPicks: false,
+  hideHomeMoods: false,
+  squareVideoThumbnails: false,
+  appFont: 'dm-sans',
+  reduceAnimation: false,
+  reduceDynamicBlur: false,
+  disableBlendEffects: false,
+  liquidGlass: true,
+  glassPerformance: false,
+  progressiveBlur: true,
+  showTotalDuration: true,
 };
 
 function readPrefs(): PersistedPrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
-    const parsed = JSON.parse(raw) as Partial<PersistedPrefs>;
+    const p = JSON.parse(raw) as Partial<PersistedPrefs>;
+    const validFont = APP_FONT_OPTIONS.some((o) => o.value === p.appFont) ? p.appFont! : DEFAULT_PREFS.appFont;
     return {
-      preferredLanguages: Array.isArray(parsed.preferredLanguages) ? parsed.preferredLanguages.filter((x): x is string => typeof x === 'string') : [],
-      preferredGenres: Array.isArray(parsed.preferredGenres) ? parsed.preferredGenres.filter((x): x is string => typeof x === 'string') : [],
-      preferredPlayers: Array.isArray(parsed.preferredPlayers) ? parsed.preferredPlayers.filter((x): x is string => typeof x === 'string') : [],
-      accentPreset: typeof parsed.accentPreset === 'string' ? parsed.accentPreset : 'default',
+      preferredLanguages: Array.isArray(p.preferredLanguages) ? p.preferredLanguages.filter((x): x is string => typeof x === 'string') : [],
+      preferredGenres: Array.isArray(p.preferredGenres) ? p.preferredGenres.filter((x): x is string => typeof x === 'string') : [],
+      preferredPlayers: Array.isArray(p.preferredPlayers) ? p.preferredPlayers.filter((x): x is string => typeof x === 'string') : [],
+      accentPreset: typeof p.accentPreset === 'string' ? p.accentPreset : 'default',
+      userName: typeof p.userName === 'string' ? p.userName : '',
+      onboardingComplete: typeof p.onboardingComplete === 'boolean' ? p.onboardingComplete : false,
+      homeSpeedDial: Boolean(p.homeSpeedDial),
+      hideRecents: Boolean(p.hideRecents),
+      hideHomeVideos: Boolean(p.hideHomeVideos),
+      hideTopPicks: Boolean(p.hideTopPicks),
+      hideHomeMoods: Boolean(p.hideHomeMoods),
+      squareVideoThumbnails: Boolean(p.squareVideoThumbnails),
+      appFont: validFont,
+      reduceAnimation: Boolean(p.reduceAnimation),
+      reduceDynamicBlur: Boolean(p.reduceDynamicBlur),
+      disableBlendEffects: Boolean(p.disableBlendEffects),
+      liquidGlass: typeof p.liquidGlass === 'boolean' ? p.liquidGlass : true,
+      glassPerformance: Boolean(p.glassPerformance),
+      progressiveBlur: typeof p.progressiveBlur === 'boolean' ? p.progressiveBlur : true,
+      showTotalDuration: typeof p.showTotalDuration === 'boolean' ? p.showTotalDuration : true,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -266,6 +325,21 @@ export function applyAccentPreset(presetId: string): void {
   root.style.setProperty('--selectionColor', color);
 }
 
+export function applyVisualPrefs(prefs: PersistedPrefs): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  const font = APP_FONT_OPTIONS.find((o) => o.value === prefs.appFont) ?? APP_FONT_OPTIONS[0];
+  root.style.setProperty('--font-family', font.stack);
+  root.dataset.reduceMotion = prefs.reduceAnimation ? 'true' : 'false';
+  root.dataset.reduceBlur = prefs.reduceDynamicBlur ? 'true' : 'false';
+  root.dataset.disableBlend = prefs.disableBlendEffects ? 'true' : 'false';
+  root.dataset.liquidGlass = prefs.liquidGlass && !prefs.reduceDynamicBlur ? 'true' : 'false';
+  root.dataset.glassPerf = prefs.glassPerformance ? 'true' : 'false';
+  root.dataset.progressiveBlur = prefs.liquidGlass && prefs.progressiveBlur && !prefs.reduceDynamicBlur ? 'true' : 'false';
+  root.dataset.squareThumbs = prefs.squareVideoThumbnails ? 'true' : 'false';
+  applyAccentPreset(prefs.accentPreset);
+}
+
 interface OpenBeatsPrefsState extends PersistedPrefs {
   toggleLanguage: (lang: string) => void;
   setLanguages: (langs: string[]) => void;
@@ -274,6 +348,10 @@ interface OpenBeatsPrefsState extends PersistedPrefs {
   togglePlayer: (playerId: string) => void;
   setPlayers: (players: string[]) => void;
   setAccentPreset: (presetId: string) => void;
+  setUserName: (name: string) => void;
+  completeOnboarding: () => void;
+  resetOnboarding: () => void;
+  setPref: <K extends keyof PersistedPrefs>(key: K, value: PersistedPrefs[K]) => void;
 }
 
 const initial = readPrefs();
@@ -284,14 +362,32 @@ function toggleItem(list: string[], item: string): string[] {
 
 export const useOpenBeatsPrefs = create<OpenBeatsPrefsState>()((set, get) => {
   const persist = (patch: Partial<PersistedPrefs>) => {
+    const cur = get();
     const next: PersistedPrefs = {
-      preferredLanguages: patch.preferredLanguages ?? get().preferredLanguages,
-      preferredGenres: patch.preferredGenres ?? get().preferredGenres,
-      preferredPlayers: patch.preferredPlayers ?? get().preferredPlayers,
-      accentPreset: patch.accentPreset ?? get().accentPreset,
+      preferredLanguages: patch.preferredLanguages ?? cur.preferredLanguages,
+      preferredGenres: patch.preferredGenres ?? cur.preferredGenres,
+      preferredPlayers: patch.preferredPlayers ?? cur.preferredPlayers,
+      accentPreset: patch.accentPreset ?? cur.accentPreset,
+      userName: patch.userName ?? cur.userName,
+      onboardingComplete: patch.onboardingComplete ?? cur.onboardingComplete,
+      homeSpeedDial: patch.homeSpeedDial ?? cur.homeSpeedDial,
+      hideRecents: patch.hideRecents ?? cur.hideRecents,
+      hideHomeVideos: patch.hideHomeVideos ?? cur.hideHomeVideos,
+      hideTopPicks: patch.hideTopPicks ?? cur.hideTopPicks,
+      hideHomeMoods: patch.hideHomeMoods ?? cur.hideHomeMoods,
+      squareVideoThumbnails: patch.squareVideoThumbnails ?? cur.squareVideoThumbnails,
+      appFont: patch.appFont ?? cur.appFont,
+      reduceAnimation: patch.reduceAnimation ?? cur.reduceAnimation,
+      reduceDynamicBlur: patch.reduceDynamicBlur ?? cur.reduceDynamicBlur,
+      disableBlendEffects: patch.disableBlendEffects ?? cur.disableBlendEffects,
+      liquidGlass: patch.liquidGlass ?? cur.liquidGlass,
+      glassPerformance: patch.glassPerformance ?? cur.glassPerformance,
+      progressiveBlur: patch.progressiveBlur ?? cur.progressiveBlur,
+      showTotalDuration: patch.showTotalDuration ?? cur.showTotalDuration,
     };
     writePrefs(next);
     set(patch);
+    applyVisualPrefs(next);
   };
 
   return {
@@ -302,17 +398,18 @@ export const useOpenBeatsPrefs = create<OpenBeatsPrefsState>()((set, get) => {
     setGenres: (preferredGenres) => persist({ preferredGenres }),
     togglePlayer: (playerId) => persist({ preferredPlayers: toggleItem(get().preferredPlayers, playerId) }),
     setPlayers: (preferredPlayers) => persist({ preferredPlayers }),
-    setAccentPreset: (accentPreset) => {
-      persist({ accentPreset });
-      applyAccentPreset(accentPreset);
-    },
+    setAccentPreset: (accentPreset) => persist({ accentPreset }),
+    setUserName: (userName) => persist({ userName }),
+    completeOnboarding: () => persist({ onboardingComplete: true }),
+    resetOnboarding: () => persist({ onboardingComplete: false }),
+    setPref: (key, value) => persist({ [key]: value } as Partial<PersistedPrefs>),
   };
 });
 
 export function initOpenBeatsAccent(): void {
   if (typeof document === 'undefined') return;
-  const sync = () => applyAccentPreset(useOpenBeatsPrefs.getState().accentPreset);
+  const sync = () => applyVisualPrefs(useOpenBeatsPrefs.getState());
   sync();
-  const observer = new MutationObserver(sync);
+  const observer = new MutationObserver(() => applyAccentPreset(useOpenBeatsPrefs.getState().accentPreset));
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }

@@ -11,6 +11,7 @@ import { useConnect } from '@/connect/session';
 import { openUpdateDialog, useSoftwareUpdate } from '@/shell/softwareUpdate';
 import { VersionNotesDialog } from '@/shell/VersionNotesDialog';
 import { settingsUi } from './settingsStyles';
+import { ACCENT_PRESETS, DISCOVERY_STYLES, formatPrefSummary, MUSIC_LANGUAGES, useOpenBeatsPrefs } from '@/state/openBeatsPrefs';
 
 export function Glyph({ Icon, color, ink }: { Icon: ComponentType<{ size?: number }>; color: string; ink?: string }) {
   return (
@@ -75,6 +76,14 @@ export default function SettingsPage() {
   const party = useParty();
   const updateSnapshot = useSoftwareUpdate();
   const appVersion = updateSnapshot?.currentVersion ?? null;
+  const preferredLanguages = useOpenBeatsPrefs((s) => s.preferredLanguages);
+  const preferredGenres = useOpenBeatsPrefs((s) => s.preferredGenres);
+  const accentPreset = useOpenBeatsPrefs((s) => s.accentPreset);
+  const activePreset = ACCENT_PRESETS.find((p) => p.id === accentPreset) ?? ACCENT_PRESETS[0];
+  const contentValue =
+    preferredLanguages.length || preferredGenres.length
+      ? `${formatPrefSummary(preferredLanguages, MUSIC_LANGUAGES)} · ${formatPrefSummary(preferredGenres, DISCOVERY_STYLES)}`
+      : 'Languages, genres, Home layout';
   const [notesOpen, setNotesOpen] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateStatus, setUpdateStatus] = useState<string | null>(null);
@@ -161,26 +170,50 @@ export default function SettingsPage() {
           </>
         )}
 
-        {/* General settings */}
-        {generalMatch && (
-          <Card>
-            {addonsMatch && <AddonsLinkRow />}
-            {match('Downloads') && (
-              <LinkRow to="/settings/downloads" icon={<Download size={20} />} title="Downloads" value="Offline playback" />
-            )}
-            {playbackMatch && (
-              <LinkRow to="/settings/playback" icon={<PlayCircle size={20} />} title="Playback" value="Autoplay, crossfade, Automix" />
-            )}
-            {match('Content Preference') && (
-              <LinkRow to="/settings/content" icon={<Video size={20} />} title="Content Preference" value="Languages, genres, music-only" />
-            )}
-            {match('Appearance') && (
-              <LinkRow to="/settings/appearance" icon={<Palette size={20} />} title="Appearance" value="Theme, accent palette and artwork" />
-            )}
-            {desktopMatch && (
+        {/* Sources & Playback */}
+        {(addonsMatch || playbackMatch || match('Downloads')) && (
+          <>
+            <h2 className={settingsUi.sectionHeader}>Sources &amp; Playback</h2>
+            <Card>
+              {addonsMatch && <AddonsLinkRow />}
+              {match('Downloads') && (
+                <LinkRow to="/settings/downloads" icon={<Download size={20} />} title="Downloads" value="Offline playback" />
+              )}
+              {playbackMatch && (
+                <LinkRow to="/settings/playback" icon={<PlayCircle size={20} />} title="Playback" value="Autoplay, crossfade, Automix" />
+              )}
+            </Card>
+          </>
+        )}
+
+        {/* Content Preferences */}
+        {match('Content Preference') && (
+          <>
+            <h2 className={settingsUi.sectionHeader}>Content Preferences</h2>
+            <Card>
+              <LinkRow to="/settings/content" icon={<Video size={20} />} title="Content Preference" value={contentValue} />
+            </Card>
+          </>
+        )}
+
+        {/* Appearance */}
+        {match('Appearance') && (
+          <>
+            <h2 className={settingsUi.sectionHeader}>Appearance</h2>
+            <Card>
+              <LinkRow to="/settings/appearance" icon={<Palette size={20} />} title="Appearance" value={activePreset.label} />
+            </Card>
+          </>
+        )}
+
+        {/* Desktop */}
+        {desktopMatch && (
+          <>
+            <h2 className={settingsUi.sectionHeader}>Desktop</h2>
+            <Card>
               <LinkRow to="/settings/desktop" icon={<Monitor size={20} />} title="Desktop" value={DESKTOP_DETAIL} />
-            )}
-          </Card>
+            </Card>
+          </>
         )}
 
         {desktop?.updates && match('Check for updates') && (

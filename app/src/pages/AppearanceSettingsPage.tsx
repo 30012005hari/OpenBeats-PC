@@ -1,5 +1,5 @@
 ﻿import { lazy, Suspense, useEffect, useState } from 'react';
-import { AudioLines, ChevronRight, Gauge, Layers, Link2, Palette, PenTool, Quote, ShieldCheck } from 'lucide-react';
+import { AudioLines, ChevronRight, Clock, Droplets, EyeOff, Gauge, Layers, Link2, Palette, PenTool, Quote, ShieldCheck, Sparkles, Type } from 'lucide-react';
 import { config } from '@/config';
 import { PageHeader } from '@/components/PageHeader';
 import { useAppleSettings, type MotionQuality } from '@/data/apple/motionArt';
@@ -15,7 +15,7 @@ import { useLyricsSettings } from '@/lyrics/settings';
 import { AppleMusicToggles, LyricSourcesAccess, Toggle } from './IntegrationSettings';
 import { settingsUi } from './settingsStyles';
 import { useUi, type FullScreenTheme, type ThemePreference } from '@/state/ui';
-import { ACCENT_PRESETS, useOpenBeatsPrefs } from '@/state/openBeatsPrefs';
+import { ACCENT_PRESETS, APP_FONT_OPTIONS, useOpenBeatsPrefs, type AppFontChoice } from '@/state/openBeatsPrefs';
 
 const LyricsSettings = lazy(() => import('@/shell/LyricsSettings').then((m) => ({ default: m.LyricsSettings })));
 
@@ -196,6 +196,15 @@ export default function AppearanceSettingsPage() {
   const { preferSyllables, setPreferSyllables } = useLyricsSettings();
   const accentPreset = useOpenBeatsPrefs((s) => s.accentPreset);
   const setAccentPreset = useOpenBeatsPrefs((s) => s.setAccentPreset);
+  const appFont = useOpenBeatsPrefs((s) => s.appFont);
+  const reduceAnimation = useOpenBeatsPrefs((s) => s.reduceAnimation);
+  const reduceDynamicBlur = useOpenBeatsPrefs((s) => s.reduceDynamicBlur);
+  const disableBlendEffects = useOpenBeatsPrefs((s) => s.disableBlendEffects);
+  const liquidGlass = useOpenBeatsPrefs((s) => s.liquidGlass);
+  const glassPerformance = useOpenBeatsPrefs((s) => s.glassPerformance);
+  const progressiveBlur = useOpenBeatsPrefs((s) => s.progressiveBlur);
+  const showTotalDuration = useOpenBeatsPrefs((s) => s.showTotalDuration);
+  const setPref = useOpenBeatsPrefs((s) => s.setPref);
   const activePreset = ACCENT_PRESETS.find((p) => p.id === accentPreset) ?? ACCENT_PRESETS[0];
 
   return (
@@ -243,6 +252,76 @@ export default function AppearanceSettingsPage() {
               })}
             </div>
           </div>
+          <div className={`${settingsUi.row} gap-4`}>
+            <span className={settingsUi.rowIcon} aria-hidden="true"><Type size={18} /></span>
+            <span className={settingsUi.rowLabel}>Font</span>
+            <SegmentedPills<AppFontChoice>
+              label="Font"
+              value={appFont}
+              options={APP_FONT_OPTIONS.map((f) => ({ value: f.value, label: f.label }))}
+              onChange={(v) => setPref('appFont', v)}
+            />
+          </div>
+        </section>
+
+        <section className={`${settingsUi.group} mt-3`}>
+          <Toggle
+            label="Liquid Glass"
+            detail="Translucent glass blur, specular highlights, and layered chrome."
+            icon={<Sparkles size={18} />}
+            checked={liquidGlass}
+            onChange={(v) => setPref('liquidGlass', v)}
+          />
+          {liquidGlass && !reduceDynamicBlur && (
+            <>
+              <div className="pl-6">
+                <Toggle
+                  label="Glass Performance"
+                  detail="Lighter frosted blur for lower GPU usage."
+                  icon={<Gauge size={16} />}
+                  checked={glassPerformance}
+                  onChange={(v) => setPref('glassPerformance', v)}
+                />
+              </div>
+              <div className="pl-6">
+                <Toggle
+                  label="Progressive Blur"
+                  detail="Smooth top-edge scroll blur beneath headers."
+                  icon={<Droplets size={16} />}
+                  checked={progressiveBlur}
+                  onChange={(v) => setPref('progressiveBlur', v)}
+                />
+              </div>
+            </>
+          )}
+          <Toggle
+            label="Reduce Animation"
+            detail="Minimize spring bounce and motion transitions."
+            icon={<EyeOff size={18} />}
+            checked={reduceAnimation}
+            onChange={(v) => setPref('reduceAnimation', v)}
+          />
+          <Toggle
+            label="Reduce Dynamic Blur"
+            detail="Disable live backdrop blur layers for maximum performance."
+            icon={<EyeOff size={18} />}
+            checked={reduceDynamicBlur}
+            onChange={(v) => setPref('reduceDynamicBlur', v)}
+          />
+          <Toggle
+            label="Disable Blend Effects"
+            detail="Keep backgrounds neutral without colour-blending washes."
+            icon={<Droplets size={18} />}
+            checked={disableBlendEffects}
+            onChange={(v) => setPref('disableBlendEffects', v)}
+          />
+          <Toggle
+            label="Show Total Duration"
+            detail="Show total track length instead of remaining time."
+            icon={<Clock size={18} />}
+            checked={showTotalDuration}
+            onChange={(v) => setPref('showTotalDuration', v)}
+          />
         </section>
 
         <section className={`${settingsUi.group} mt-3`}>
