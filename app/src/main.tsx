@@ -4,8 +4,10 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { queryClient } from '@/lib/queryClient';
 import { routes } from '@/routes';
+import { initOpenBeatsAccent } from '@/state/openBeatsPrefs';
 import '@/styles/global.css';
 
+initOpenBeatsAccent();
 const router = createBrowserRouter(routes);
 
 createRoot(document.getElementById('root')!).render(

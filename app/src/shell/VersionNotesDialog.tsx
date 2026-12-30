@@ -4,7 +4,7 @@ import { desktop } from '@/desktop';
 import { ReleaseNotes } from './ReleaseNotes';
 
 /** Shown when the release notes carry no image of their own. */
-const FALLBACK_BANNER = 'https://raw.githubusercontent.com/kushagrasinghx/BitChord/main/Banner.png';
+const FALLBACK_BANNER = '';
 
 /** Every image a body embeds: a Markdown image or an HTML `<img>`. */
 const IMAGES = /!\[[^\]]*\]\([^)]*\)|<img\b[^>]*>/gi;
@@ -58,7 +58,7 @@ export function VersionNotesDialog({ version, onClose }: { version: string; onCl
   const banner =
     embedded && !failedBanners.has(embedded.url)
       ? embedded.url
-      : !failedBanners.has(FALLBACK_BANNER)
+      : FALLBACK_BANNER && !failedBanners.has(FALLBACK_BANNER)
         ? FALLBACK_BANNER
         : null;
 
@@ -70,7 +70,7 @@ export function VersionNotesDialog({ version, onClose }: { version: string; onCl
 
   return (
     <Dialog
-      title={`BitChord ${version}`}
+      title={`OpenBeats ${version}`}
       description={
         state.loading
           ? 'Looking up what changed in this version…'

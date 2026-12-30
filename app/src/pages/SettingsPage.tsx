@@ -1,13 +1,14 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { ChevronRight, Download, Laptop, Monitor, Palette, PlayCircle, Puzzle, Search, User, Users, Video, X } from 'lucide-react';
+import { ChevronRight, Download, Laptop, Monitor, Palette, PlayCircle, Puzzle, RefreshCw, Search, User, Users, Video, X } from 'lucide-react';
 import { ensureAddonsLoaded, useAddons } from '@/addons/store';
+import { AppleActivitySpinner } from '@/components/AppleActivitySpinner';
 import { config } from '@/config';
 import { desktop } from '@/desktop';
 import { PageHeader } from '@/components/PageHeader';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { useParty } from '@/party/useParty';
 import { useConnect } from '@/connect/session';
-import { useSoftwareUpdate } from '@/shell/softwareUpdate';
+import { openUpdateDialog, useSoftwareUpdate } from '@/shell/softwareUpdate';
 import { VersionNotesDialog } from '@/shell/VersionNotesDialog';
 import { settingsUi } from './settingsStyles';
 
@@ -60,22 +61,43 @@ function ConnectLinkRow() {
 }
 
 const DESKTOP_DETAIL = desktop?.platform === 'darwin' ? 'Menu bar' : 'System tray';
-const DEVELOPER_HREF = 'https://github.com/kushagrasinghx';
-const DESKTOP_DEVELOPER_HREF = 'https://github.com/30012005hari/OpenBeats-PC/graphs/contributors';
+const DEVELOPER_HREF = 'https://github.com/30012005hari';
+const DESKTOP_DEVELOPER_HREF = 'https://github.com/30012005hari';
 const COLOPHON_LINKS = [
   { label: 'GitHub', href: 'https://github.com/30012005hari/OpenBeats-PC' },
   { label: 'Developer', href: desktop || config.desktop ? DESKTOP_DEVELOPER_HREF : DEVELOPER_HREF },
-  { label: 'Discord', href: 'https://discord.gg/pDdKfrdHY6' },
-  { label: 'Website', href: 'https://bitchord.kushagrasingh.in/' },
+  { label: 'Support', href: 'mailto:harichandra3001@gmail.com' },
+  { label: 'Website', href: 'https://30012005hari.github.io/repo-archive/' },
 ] as const;
 
 /** Main settings page, mirroring the Android SettingsSheet layout. */
 export default function SettingsPage() {
   const party = useParty();
-  // The desktop app's own version (from the main process); null on the web.
-  const appVersion = useSoftwareUpdate()?.currentVersion ?? null;
+  const updateSnapshot = useSoftwareUpdate();
+  const appVersion = updateSnapshot?.currentVersion ?? null;
   const [notesOpen, setNotesOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+
+  const handleCheckUpdates = async () => {
+    if (!desktop?.updates?.check || checkingUpdate) return;
+    setCheckingUpdate(true);
+    setUpdateStatus('Checking GitHub…');
+    try {
+      const next = await desktop.updates.check();
+      if (next?.available) {
+        setUpdateStatus(`Update v${next.available.version} available`);
+        openUpdateDialog();
+      } else {
+        setUpdateStatus(appVersion ? `Up to date (v${appVersion})` : 'Up to date');
+      }
+    } catch {
+      setUpdateStatus("Couldn't check right now");
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
   const q = query.trim().toLowerCase();
   const match = (title: string) => !q || title.toLowerCase().includes(q);
   const accountMatch = match('Accounts') || match('Account & Integrations');
@@ -90,7 +112,8 @@ export default function SettingsPage() {
     playbackMatch ||
     ['Downloads', 'Content Preference', 'Appearance'].some((title) => match(title));
   const connectMatch = config.desktop && match('Connect to Phone');
-  const anyMatch = accountMatch || listenTogetherMatch || connectMatch || generalMatch;
+  const updatesMatch = Boolean(desktop?.updates) && match('Check for updates');
+  const anyMatch = accountMatch || listenTogetherMatch || connectMatch || generalMatch || updatesMatch;
 
   return (
     <div className={settingsUi.centered}>
@@ -149,14 +172,36 @@ export default function SettingsPage() {
               <LinkRow to="/settings/playback" icon={<PlayCircle size={20} />} title="Playback" value="Autoplay, crossfade, Automix" />
             )}
             {match('Content Preference') && (
-              <LinkRow to="/settings/content" icon={<Video size={20} />} title="Content Preference" value="Music-only playback" />
+              <LinkRow to="/settings/content" icon={<Video size={20} />} title="Content Preference" value="Languages, genres, music-only" />
             )}
             {match('Appearance') && (
-              <LinkRow to="/settings/appearance" icon={<Palette size={20} />} title="Appearance" value="Theme and artwork" />
+              <LinkRow to="/settings/appearance" icon={<Palette size={20} />} title="Appearance" value="Theme, accent palette and artwork" />
             )}
             {desktopMatch && (
               <LinkRow to="/settings/desktop" icon={<Monitor size={20} />} title="Desktop" value={DESKTOP_DETAIL} />
             )}
+          </Card>
+        )}
+
+        {desktop?.updates && match('Check for updates') && (
+          <Card>
+            <button
+              type="button"
+              disabled={checkingUpdate}
+              onClick={() => void handleCheckUpdates()}
+              className={`${settingsUi.controlRow} w-full text-start disabled:opacity-80`}
+            >
+              <span className={settingsUi.rowIcon} aria-hidden="true">
+                {checkingUpdate ? <AppleActivitySpinner size={18} /> : <RefreshCw size={18} />}
+              </span>
+              <span className={settingsUi.rowText}>
+                <span>Check for updates</span>
+                <span className={settingsUi.rowDetail}>
+                  {updateStatus ?? (updateSnapshot?.available ? `Update v${updateSnapshot.available.version} available` : 'Checks 30012005hari/OpenBeats-PC')}
+                </span>
+              </span>
+              <ChevronRight size={16} className={settingsUi.chevron} />
+            </button>
           </Card>
         )}
 
@@ -174,10 +219,10 @@ export default function SettingsPage() {
                   className="cursor-pointer rounded-xs transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
                   title="What’s new in this version"
                 >
-                  BitChord Desktop v{appVersion}
+                  OpenBeats Desktop v{appVersion}
                 </button>
               ) : (
-                <span>BitChord Desktop</span>
+                <span>OpenBeats Desktop</span>
               )}
               {COLOPHON_LINKS.map((link) => (
                 <a

@@ -1,13 +1,50 @@
-import { Music } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronRight, Globe, Headphones, ListMusic, Music } from 'lucide-react';
+import { OpenBeatsChoiceDialog } from '@/components/OpenBeatsChoiceDialog';
 import { PageHeader } from '@/components/PageHeader';
+import {
+  DISCOVERY_STYLES,
+  formatPrefSummary,
+  KNOWN_AUDIO_PLAYERS,
+  MUSIC_LANGUAGES,
+  useOpenBeatsPrefs,
+} from '@/state/openBeatsPrefs';
 import { usePlayer } from '@/state/player';
 import { Toggle } from './IntegrationSettings';
 import { settingsUi } from './settingsStyles';
 
-/** Content preference: music-only playback. */
+type OpenDialog = 'languages' | 'genres' | 'players' | null;
+
+/** Content & listening preferences: music-only playback, languages, genres, and players. */
 export default function ContentSettingsPage() {
   const preferMusicOnly = usePlayer((s) => s.preferMusicOnly);
   const setPreferMusicOnly = usePlayer.getState().setPreferMusicOnly;
+
+  const preferredLanguages = useOpenBeatsPrefs((s) => s.preferredLanguages);
+  const preferredGenres = useOpenBeatsPrefs((s) => s.preferredGenres);
+  const preferredPlayers = useOpenBeatsPrefs((s) => s.preferredPlayers);
+  const toggleLanguage = useOpenBeatsPrefs((s) => s.toggleLanguage);
+  const setLanguages = useOpenBeatsPrefs((s) => s.setLanguages);
+  const toggleGenre = useOpenBeatsPrefs((s) => s.toggleGenre);
+  const setGenres = useOpenBeatsPrefs((s) => s.setGenres);
+  const togglePlayer = useOpenBeatsPrefs((s) => s.togglePlayer);
+  const setPlayers = useOpenBeatsPrefs((s) => s.setPlayers);
+
+  const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
+
+  const languageSummary = formatPrefSummary(preferredLanguages, MUSIC_LANGUAGES);
+  const genreSummary = formatPrefSummary(preferredGenres, DISCOVERY_STYLES);
+  const playerSummary = formatPrefSummary(
+    preferredPlayers,
+    KNOWN_AUDIO_PLAYERS.map((p) => p.id),
+  );
+  const displayPlayerSummary =
+    preferredPlayers.length === 0
+      ? 'None selected'
+      : (() => {
+          const labels = KNOWN_AUDIO_PLAYERS.filter((p) => preferredPlayers.includes(p.id)).map((p) => p.label);
+          return labels.length > 2 ? `${labels.slice(0, 2).join(', ')} +${labels.length - 2}` : labels.join(', ');
+        })();
 
   return (
     <div className={settingsUi.centered}>
@@ -22,7 +59,100 @@ export default function ContentSettingsPage() {
             onChange={setPreferMusicOnly}
           />
         </section>
+
+        <h2 className={settingsUi.sectionHeader}>Listening Preferences</h2>
+        <section className={settingsUi.group}>
+          <button
+            type="button"
+            className={`${settingsUi.controlRow} w-full text-start`}
+            onClick={() => setOpenDialog('languages')}
+          >
+            <span className={settingsUi.rowIcon} aria-hidden="true"><Globe size={18} /></span>
+            <span className={settingsUi.rowText}>
+              <span>Preferred Languages</span>
+              <span className={settingsUi.rowDetail}>Prioritised on Home; Search always stays unrestricted.</span>
+            </span>
+            <span className={settingsUi.value}>
+              {languageSummary}
+              <ChevronRight size={16} className={settingsUi.chevron} />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={`${settingsUi.controlRow} w-full text-start`}
+            onClick={() => setOpenDialog('genres')}
+          >
+            <span className={settingsUi.rowIcon} aria-hidden="true"><ListMusic size={18} /></span>
+            <span className={settingsUi.rowText}>
+              <span>Preferred Genres</span>
+              <span className={settingsUi.rowDetail}>Combined with your languages for Home recommendations.</span>
+            </span>
+            <span className={settingsUi.value}>
+              {genreSummary}
+              <ChevronRight size={16} className={settingsUi.chevron} />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={`${settingsUi.controlRow} w-full text-start`}
+            onClick={() => setOpenDialog('players')}
+          >
+            <span className={settingsUi.rowIcon} aria-hidden="true"><Headphones size={18} /></span>
+            <span className={settingsUi.rowText}>
+              <span>Players You Use</span>
+              <span className={settingsUi.rowDetail}>Track which music apps you use alongside OpenBeats.</span>
+            </span>
+            <span className={settingsUi.value}>
+              {playerSummary === 'None selected' ? 'None selected' : displayPlayerSummary}
+              <ChevronRight size={16} className={settingsUi.chevron} />
+            </span>
+          </button>
+        </section>
       </div>
+
+      {openDialog === 'languages' && (
+        <OpenBeatsChoiceDialog
+          title="Preferred Languages"
+          description="Select as many languages as you like. Home will prioritise them while Search still finds music in any language."
+          options={MUSIC_LANGUAGES.map((lang) => ({ id: lang, label: lang }))}
+          selected={preferredLanguages}
+          onToggle={toggleLanguage}
+          onClear={() => setLanguages([])}
+          onClose={() => setOpenDialog(null)}
+          searchable
+        />
+      )}
+
+      {openDialog === 'genres' && (
+        <OpenBeatsChoiceDialog
+          title="Preferred Genres"
+          description="Select one or more genres to guide your Home recommendations."
+          options={DISCOVERY_STYLES.map((style) => ({ id: style, label: style }))}
+          selected={preferredGenres}
+          onToggle={toggleGenre}
+          onClear={() => setGenres([])}
+          onClose={() => setOpenDialog(null)}
+        />
+      )}
+
+      {openDialog === 'players' && (
+        <OpenBeatsChoiceDialog
+          title="Players You Use"
+          description="Helps OpenBeats distinguish supported account imports from standalone player preferences."
+          options={KNOWN_AUDIO_PLAYERS.map((p) => ({
+            id: p.id,
+            label: p.label,
+            detail: p.note,
+            badge: p.tierLabel,
+          }))}
+          selected={preferredPlayers}
+          onToggle={togglePlayer}
+          onClear={() => setPlayers([])}
+          onClose={() => setOpenDialog(null)}
+        />
+      )}
     </div>
   );
 }

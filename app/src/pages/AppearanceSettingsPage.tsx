@@ -15,6 +15,7 @@ import { useLyricsSettings } from '@/lyrics/settings';
 import { AppleMusicToggles, LyricSourcesAccess, Toggle } from './IntegrationSettings';
 import { settingsUi } from './settingsStyles';
 import { useUi, type FullScreenTheme, type ThemePreference } from '@/state/ui';
+import { ACCENT_PRESETS, useOpenBeatsPrefs } from '@/state/openBeatsPrefs';
 
 const LyricsSettings = lazy(() => import('@/shell/LyricsSettings').then((m) => ({ default: m.LyricsSettings })));
 
@@ -193,6 +194,9 @@ export default function AppearanceSettingsPage() {
   const motionQuality = useAppleSettings((s) => s.motionQuality);
   const setMotionQuality = useAppleSettings((s) => s.setMotionQuality);
   const { preferSyllables, setPreferSyllables } = useLyricsSettings();
+  const accentPreset = useOpenBeatsPrefs((s) => s.accentPreset);
+  const setAccentPreset = useOpenBeatsPrefs((s) => s.setAccentPreset);
+  const activePreset = ACCENT_PRESETS.find((p) => p.id === accentPreset) ?? ACCENT_PRESETS[0];
 
   return (
     <div className={settingsUi.centered}>
@@ -203,6 +207,41 @@ export default function AppearanceSettingsPage() {
             <span className={settingsUi.rowIcon} aria-hidden="true"><Palette size={18} /></span>
             <span className={settingsUi.rowLabel}>Theme</span>
             <SegmentedPills label="Theme" value={theme} options={THEME_OPTIONS} onChange={setTheme} />
+          </div>
+          <div className="relative flex flex-col gap-3 px-4 py-[14px] hairline-[16px]">
+            <div className="flex items-center justify-between gap-4">
+              <span className="flex items-center gap-3">
+                <span className={settingsUi.rowIcon} aria-hidden="true">
+                  <span
+                    className="size-4 rounded-full ring-1 ring-white/25"
+                    style={{ backgroundColor: theme === 'light' ? activePreset.lightPrimary : activePreset.darkPrimary }}
+                  />
+                </span>
+                <span className={settingsUi.rowLabel}>Accent Palette</span>
+              </span>
+              <span className="type-body-reduced text-secondary">{activePreset.label}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pl-9" role="radiogroup" aria-label="Accent Palette">
+              {ACCENT_PRESETS.map((preset) => {
+                const selected = preset.id === accentPreset;
+                const swatch = theme === 'light' ? preset.lightPrimary : preset.darkPrimary;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    title={preset.label}
+                    aria-label={preset.label}
+                    onClick={() => setAccentPreset(preset.id)}
+                    className={`size-6 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110 active:scale-95 motion-reduce:transform-none ${
+                      selected ? 'ring-2 ring-white ring-offset-2 ring-offset-page' : 'ring-1 ring-white/20'
+                    }`}
+                    style={{ backgroundColor: swatch }}
+                  />
+                );
+              })}
+            </div>
           </div>
         </section>
 

@@ -258,7 +258,7 @@ export function Sidebar() {
             to="/home"
             state={{ restoreScroll: true }}
             className="inline-flex items-center gap-2 rounded-[6px]"
-            aria-label="BitChord, Home"
+            aria-label="OpenBeats, Home"
             onClick={(e) => {
               if (location.pathname === '/home') {
                 e.preventDefault();

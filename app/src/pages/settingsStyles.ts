@@ -19,7 +19,7 @@ export const settingsUi = {
 
   row,
   /** A row holding a switch, a select or a field: the whole row is its label. */
-  controlRow: `${row} cursor-pointer gap-4`,
+  controlRow: `${row} cursor-pointer gap-4 transition-[background-color,transform] duration-150 active:scale-[0.985] motion-reduce:active:scale-100`,
   rowText: 'flex min-w-0 flex-1 flex-col gap-0.5',
   /** The leading glyph on a settings row, in the same 24px slot as an integration's icon. */
   rowIcon: 'grid size-6 flex-none place-items-center text-secondary',
@@ -46,7 +46,7 @@ export const settingsUi = {
   integrationIcon: 'grid size-6 place-items-center rounded-[6px] text-white',
   integrationName: 'min-w-0',
   /** Settings: an integration row that opens a page of its own. */
-  linkRow: 'w-full cursor-pointer text-start hover:bg-quaternary',
+  linkRow: 'w-full cursor-pointer text-start transition-[background-color,transform] duration-150 hover:bg-quaternary active:scale-[0.985] motion-reduce:active:scale-100',
   /** A row's own action, after its status (Connect, Disconnect). */
   inlineButton: 'ml-2 rounded-[12px] bg-quaternary px-2.5 py-[3px] type-callout-emphasized text-primary disabled:opacity-50',
   inlineLink: 'text-key',

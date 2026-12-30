@@ -20,6 +20,7 @@ vi.mock('@/desktop', () => ({
 
 vi.mock('@/shell/softwareUpdate', () => ({
   useSoftwareUpdate: () => ({ currentVersion: '1.11.0' }),
+  openUpdateDialog: vi.fn(),
 }));
 
 vi.mock('@/addons/store', () => ({
@@ -53,7 +54,7 @@ afterEach(() => {
 });
 
 describe('SettingsPage colophon', () => {
-  it('renders BitChord Desktop with its version in the footer, and hides it during search', () => {
+  it('renders OpenBeats Desktop with its version in the footer, and hides it during search', () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     act(() => {
       root.render(
@@ -67,10 +68,10 @@ describe('SettingsPage colophon', () => {
 
     const footer = host.querySelector('footer');
     expect(footer).not.toBeNull();
-    expect(footer!.textContent).toContain('BitChord Desktop v1.11.0');
+    expect(footer!.textContent).toContain('OpenBeats Desktop v1.11.0');
     expect(footer!.textContent).toContain('GitHub');
     expect(footer!.textContent).toContain('Developer');
-    expect(footer!.textContent).toContain('Discord');
+    expect(footer!.textContent).toContain('Support');
     expect(footer!.textContent).toContain('Website');
     expect(footer!.textContent).toContain('~YouTube Music & Listen Together Backend');
 
@@ -80,7 +81,7 @@ describe('SettingsPage colophon', () => {
 
     const devLink = Array.from(footer!.querySelectorAll('a')).find((a) => a.textContent === 'Developer')!;
     act(() => devLink.click());
-    expect(mockOpenExternal).toHaveBeenCalledWith('https://github.com/30012005hari/OpenBeats-PC/graphs/contributors');
+    expect(mockOpenExternal).toHaveBeenCalledWith('https://github.com/30012005hari');
 
     const input = host.querySelector('input[aria-label="Search settings"]') as HTMLInputElement;
     act(() => {
