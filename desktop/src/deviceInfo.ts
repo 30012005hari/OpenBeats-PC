@@ -83,7 +83,7 @@ export function formatDesktopLogHeading(appVersion: string, input: DeviceLabelIn
   const arch = input.arch ?? process.arch;
   const label = formatDeviceLabel(input);
   const parts = [label, ...(appVersion ? [`v${appVersion}`] : []), ...(arch ? [arch] : [])];
-  return `[BITCHORD DESKTOP ${parts.join(' | ')}]`;
+  return `[OPENBEATS DESKTOP ${parts.join(' | ')}]`;
 }
 
 /** Detects the current desktop machine's log heading once in the Electron main process. */

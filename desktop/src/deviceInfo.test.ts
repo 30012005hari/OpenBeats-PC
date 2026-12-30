@@ -42,6 +42,6 @@ describe('desktop deviceInfo log heading formatting', () => {
   it('formats the full [BITCHORD DESKTOP ...] log heading', () => {
     expect(
       formatDesktopLogHeading('1.11.0', { platform: 'win32', release: '10.0.26300', arch: 'x64' }),
-    ).toBe('[BITCHORD DESKTOP Windows-11 (26300) | v1.11.0 | x64]');
+    ).toBe('[OPENBEATS DESKTOP Windows-11 (26300) | v1.11.0 | x64]');
   });
 });
