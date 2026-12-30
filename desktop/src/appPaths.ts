@@ -1,5 +1,5 @@
 import { app } from 'electron';
-import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 /** Dev builds (launched with --dev) get their own folder, so they never clobber a release install's data. */
@@ -10,14 +10,58 @@ export function appRoot(): string {
   return join(app.getPath('music'), DEV ? 'OpenBeats-Dev' : 'OpenBeats');
 }
 
+/** Previous BitChord data root in the user's Music directory, used for non-destructive fallback & migration. */
+export function legacyAppRoot(): string {
+  return join(app.getPath('music'), DEV ? 'BitChord-Dev' : 'BitChord');
+}
+
 /** The subfolders created inside it on first run. */
 export const APP_SUBFOLDERS = ['cache', 'config', 'thumbnails', 'songs', 'lyrics'] as const;
 
-/** Creates the app folder and its subfolders. Returns the root path. */
+const MEDIA_SUBFOLDERS = ['songs', 'lyrics', 'thumbnails'] as const;
+
+/**
+ * Non-destructively copies any legacy downloaded media from `Music/BitChord/{songs,lyrics,thumbnails}`
+ * into `Music/OpenBeats/{songs,lyrics,thumbnails}`, skipping files that already exist and leaving
+ * legacy originals untouched so upgrading users never lose offline tracks.
+ */
+export function migrateLegacyMediaFolders(): number {
+  const legacyRoot = legacyAppRoot();
+  const root = appRoot();
+  if (legacyRoot === root || !existsSync(legacyRoot)) return 0;
+  let copied = 0;
+  for (const sub of MEDIA_SUBFOLDERS) {
+    const srcDir = join(legacyRoot, sub);
+    if (!existsSync(srcDir)) continue;
+    const dstDir = join(root, sub);
+    mkdirSync(dstDir, { recursive: true });
+    let entries;
+    try {
+      entries = readdirSync(srcDir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (!entry.isFile()) continue;
+      const dst = join(dstDir, entry.name);
+      if (existsSync(dst)) continue;
+      try {
+        copyFileSync(join(srcDir, entry.name), dst, constants.COPYFILE_EXCL);
+        copied++;
+      } catch {
+        // Ignore locked or racing files; we retry safely on next launch.
+      }
+    }
+  }
+  return copied;
+}
+
+/** Creates the app folder and its subfolders, migrating any legacy BitChord media non-destructively. */
 export function ensureAppFolders(): string {
   const root = appRoot();
   mkdirSync(root, { recursive: true });
   for (const name of APP_SUBFOLDERS) mkdirSync(join(root, name), { recursive: true });
+  migrateLegacyMediaFolders();
   return root;
 }
 

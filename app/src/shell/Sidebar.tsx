@@ -291,7 +291,7 @@ export function Sidebar() {
               <span className={icon}>
                 <MdOutlineExtension size={18} />
               </span>
-              <span className={navLabel}>BitChord Extension</span>
+              <span className={navLabel}>OpenBeats Extension</span>
               {update.state === 'available' && (
                 <span className="ml-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={`Version ${update.latest.version} is available`}>
                   Update
@@ -311,7 +311,7 @@ export function Sidebar() {
                     ? 'Downloading Update…'
                     : 'Software Update'}
               </span>
-              <span className="ml-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={`BitChord ${softwareUpdate.available.version} is available`}>
+              <span className="ml-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={`OpenBeats ${softwareUpdate.available.version} is available`}>
                 {softwareUpdate.available.version}
               </span>
             </button>

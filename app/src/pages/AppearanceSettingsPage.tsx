@@ -223,12 +223,12 @@ export default function AppearanceSettingsPage() {
                 <span className={settingsUi.rowIcon} aria-hidden="true">
                   <span
                     className="size-4 rounded-full ring-1 ring-white/25"
-                    style={{ backgroundColor: theme === 'light' ? activePreset.lightPrimary : activePreset.darkPrimary }}
+                    style={{ backgroundColor: activePreset ? (theme === 'light' ? activePreset.lightPrimary : activePreset.darkPrimary) : undefined }}
                   />
                 </span>
                 <span className={settingsUi.rowLabel}>Accent Palette</span>
               </span>
-              <span className="type-body-reduced text-secondary">{activePreset.label}</span>
+              <span className="type-body-reduced text-secondary">{activePreset?.label ?? 'Rose'}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 pl-9" role="radiogroup" aria-label="Accent Palette">
               {ACCENT_PRESETS.map((preset) => {

@@ -201,7 +201,7 @@ export default function SettingsPage() {
           <>
             <h2 className={settingsUi.sectionHeader}>Appearance</h2>
             <Card>
-              <LinkRow to="/settings/appearance" icon={<Palette size={20} />} title="Appearance" value={activePreset.label} />
+              <LinkRow to="/settings/appearance" icon={<Palette size={20} />} title="Appearance" value={activePreset?.label ?? 'Rose'} />
             </Card>
           </>
         )}

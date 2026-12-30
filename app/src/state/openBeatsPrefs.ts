@@ -346,7 +346,7 @@ export function applyVisualPrefs(prefs: PersistedPrefs): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   const font = APP_FONT_OPTIONS.find((o) => o.value === prefs.appFont) ?? APP_FONT_OPTIONS[0];
-  root.style.setProperty('--font-family', font.stack);
+  if (font) root.style.setProperty('--font-family', font.stack);
   root.dataset.reduceMotion = prefs.reduceAnimation ? 'true' : 'false';
   root.dataset.reduceBlur = prefs.reduceDynamicBlur ? 'true' : 'false';
   root.dataset.disableBlend = prefs.disableBlendEffects ? 'true' : 'false';

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -231,5 +231,34 @@ describe('desktop downloads storage', () => {
     expect(await findAnimatedArt({ songPath: song2 })).not.toBeNull();
     await deleteDownload(song2);
     expect(await findAnimatedArt({ album: 'Shared Album' })).toBeNull();
+  });
+
+  it('non-destructively migrates legacy BitChord songs, lyrics, and thumbnails into OpenBeats', async () => {
+    const legacySongs = join(musicRoot, 'BitChord', 'songs');
+    const legacyLyrics = join(musicRoot, 'BitChord', 'lyrics');
+    const legacyThumbs = join(musicRoot, 'BitChord', 'thumbnails');
+    const openSongs = join(musicRoot, 'OpenBeats', 'songs');
+    mkdirSync(legacySongs, { recursive: true });
+    mkdirSync(legacyLyrics, { recursive: true });
+    mkdirSync(legacyThumbs, { recursive: true });
+    mkdirSync(openSongs, { recursive: true });
+
+    const oldAudio = Buffer.from('legacy-audio');
+    const newerAudio = Buffer.from('openbeats-audio');
+    writeFileSync(join(legacySongs, 'Old Track.mp3'), oldAudio);
+    writeFileSync(join(legacySongs, 'Shared.mp3'), Buffer.from('old-copy'));
+    writeFileSync(join(openSongs, 'Shared.mp3'), newerAudio);
+    writeFileSync(join(legacyLyrics, 'Old Track.lrc'), '[00:01.00]Hello\n');
+    writeFileSync(join(legacyThumbs, 'Old Track.mp4'), Buffer.from('thumb-bytes'));
+
+    const listed = await listDownloads();
+    expect(listed.map((f) => f.fileName).sort()).toEqual(['Old Track.mp3', 'Shared.mp3']);
+    // Original legacy file remains untouched.
+    expect(readFileSync(join(legacySongs, 'Old Track.mp3'))).toEqual(oldAudio);
+    // Existing OpenBeats file was NOT overwritten by legacy copy.
+    expect(readFileSync(join(openSongs, 'Shared.mp3'))).toEqual(newerAudio);
+    // Lyrics & thumbnails migrated too.
+    expect(readFileSync(join(musicRoot, 'OpenBeats', 'lyrics', 'Old Track.lrc'), 'utf8')).toContain('Hello');
+    expect(readFileSync(join(musicRoot, 'OpenBeats', 'thumbnails', 'Old Track.mp4'))).toEqual(Buffer.from('thumb-bytes'));
   });
 });

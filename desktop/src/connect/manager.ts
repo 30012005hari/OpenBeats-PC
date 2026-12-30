@@ -262,6 +262,10 @@ export class ConnectManager {
         candidates.push({ id: null, name: null, host, port: CONNECT_DEFAULT_PORT, via: 'gateway' });
       }
     }
+    // Also probe localhost for USB `adb forward tcp:47231 tcp:47231` when router isolates Wi-Fi peers.
+    if (!candidates.some((c) => c.host === '127.0.0.1')) {
+      candidates.push({ id: null, name: null, host: '127.0.0.1', port: CONNECT_DEFAULT_PORT, via: 'gateway' });
+    }
     await Promise.all(candidates.map((candidate) => this.consider(candidate)));
     this.changed();
   }
