@@ -177,7 +177,7 @@ export function TrackShelf({
       <ShelfTitle title={title} to={to} />
       <ShelfScroller key={tracks.length} kind="tracks">
         {tracks.map((track, i) => (
-          <li key={track.videoId}>
+          <li key={track.videoId} className="min-w-0 overflow-hidden">
             <TrackLockup item={trackItem(track)} onPlay={() => playList(tracks, i, { source })} />
           </li>
         ))}
@@ -193,7 +193,7 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
       <ShelfTitle title={shelf.title} to={shelf.seeAll ? browseHref(shelf.seeAll) : null} />
       <ShelfScroller key={shelf.items.length} kind={shelf.layout}>
         {shelf.items.map((item, i) => (
-          <li key={`${item.id}-${i}`}>{renderItem(shelf, item)}</li>
+          <li key={`${item.id}-${i}`} className="min-w-0 overflow-hidden">{renderItem(shelf, item)}</li>
         ))}
       </ShelfScroller>
     </section>

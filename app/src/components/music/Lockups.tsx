@@ -13,10 +13,10 @@ import { TrackMenu } from './TrackMenu';
 const isPlayable = (item: MusicItem) => item.kind === 'song' || item.kind === 'video';
 
 /* Lockups (report §2). */
-const lockup = 'flex min-w-0 flex-col [contain:layout_style]';
-const caption = 'mt-2 flex min-w-0 flex-col gap-px';
-const title = 'flex min-w-0 items-center type-callout [&>:first-child]:truncate';
-const subtitle = 'truncate type-callout text-secondary';
+const lockup = 'flex w-full max-w-full min-w-0 flex-col overflow-hidden [contain:layout_style]';
+const caption = 'mt-2 flex w-full max-w-full min-w-0 flex-col gap-px overflow-hidden';
+const title = 'flex w-full max-w-full min-w-0 items-center overflow-hidden type-callout [&>:first-child]:min-w-0 [&>:first-child]:truncate';
+const subtitle = 'block w-full max-w-full truncate type-callout text-secondary';
 const overlayLink = 'absolute inset-0 z-1 rounded-[inherit]';
 
 /** Artist names as links where YouTube links them, else the given subtitle. */

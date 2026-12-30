@@ -3,18 +3,18 @@
 <br/>
 <br/>
 
-<img src="Logo.png" alt="BitChord app icon" width="200" />
+<img src="Logo.png" alt="OpenBeats app icon" width="200" />
 
-# BitChord for PC
+# OpenBeats for PC
 
 ### Aesthetic YouTube Music Client for Windows, macOS and Linux
 
 <br/>
 
-[![Latest release](https://img.shields.io/github/v/release/TeamBitChord/BitChord-PC?style=for-the-badge&labelColor=0d1117)](https://github.com/TeamBitChord/BitChord-PC/releases)
-[![License](https://img.shields.io/github/license/TeamBitChord/BitChord-PC?style=for-the-badge&labelColor=0d1117)](https://github.com/TeamBitChord/BitChord-PC/blob/main/LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/TeamBitChord/BitChord-PC/total?style=for-the-badge&labelColor=0d1117)](https://github.com/TeamBitChord/BitChord-PC/releases)
-[![Listening now](https://api.bitchord.kushagrasingh.in/api/stats/live/badge.svg)](https://api.bitchord.kushagrasingh.in/api/stats/live)
+[![Latest release](https://img.shields.io/github/v/release/30012005hari/OpenBeats-PC?style=for-the-badge&labelColor=0d1117)](https://github.com/30012005hari/OpenBeats-PC/releases)
+[![License](https://img.shields.io/github/license/30012005hari/OpenBeats-PC?style=for-the-badge&labelColor=0d1117)](https://github.com/30012005hari/OpenBeats-PC/blob/main/LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/30012005hari/OpenBeats-PC/total?style=for-the-badge&labelColor=0d1117)](https://github.com/30012005hari/OpenBeats-PC/releases)
+[![Listening now](https://openbeats-listen-together.openbeats.workers.dev/api/stats/live/badge.svg)](https://openbeats-listen-together.openbeats.workers.dev/api/stats/live)
 
 <br/>
 
@@ -22,12 +22,12 @@
 
 <br/>
 
-Looking for the phone, TV or watch app? It lives in **[kushagrasinghx/BitChord](https://github.com/kushagrasinghx/BitChord)**.
+Looking for the phone, TV or watch app? It lives in **[30012005hari/OpenBeats](https://github.com/30012005hari/OpenBeats)**.
 
 </div>
 
 > [!IMPORTANT]
-> BitChord is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
+> OpenBeats is built on BitChord (GPL-3.0) and is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
 
 ---
 

@@ -5,9 +5,9 @@ import { dirname, join } from 'node:path';
 /** Dev builds (launched with --dev) get their own folder, so they never clobber a release install's data. */
 export const DEV = process.argv.includes('--dev');
 
-/** The app's own folder in the user's Music directory. */
+/** The app's own folder in the user's Music directory (keeps legacy BitChord read fallback in readConfigJson). */
 export function appRoot(): string {
-  return join(app.getPath('music'), DEV ? 'BitChord-Dev' : 'BitChord');
+  return join(app.getPath('music'), DEV ? 'OpenBeats-Dev' : 'OpenBeats');
 }
 
 /** The subfolders created inside it on first run. */
@@ -38,16 +38,23 @@ export function writeFileAtomic(file: string, content: string): void {
   }
 }
 
-function configPaths(fileName: string): string[] {
+function writeConfigPaths(fileName: string): string[] {
   const primary = join(appRoot(), 'config', fileName);
   const fallback = join(app.getPath('userData'), 'config', fileName);
-  return primary === fallback ? [primary] : [primary, fallback];
+  return Array.from(new Set([primary, fallback]));
 }
 
-/** Reads [fileName] from `Music/BitChord/config` or the `userData/config` fallback, picking the newer copy. */
+function readConfigPaths(fileName: string): string[] {
+  const primary = join(appRoot(), 'config', fileName);
+  const legacy = join(app.getPath('music'), DEV ? 'BitChord-Dev' : 'BitChord', 'config', fileName);
+  const fallback = join(app.getPath('userData'), 'config', fileName);
+  return Array.from(new Set([primary, legacy, fallback]));
+}
+
+/** Reads [fileName] from `Music/OpenBeats/config`, legacy `Music/BitChord/config`, or `userData/config`, picking the newer copy. */
 export function readConfigJson(fileName: string): unknown {
   let newest: { mtimeMs: number; value: unknown } | undefined;
-  for (const file of configPaths(fileName)) {
+  for (const file of readConfigPaths(fileName)) {
     try {
       const value = JSON.parse(readFileSync(file, 'utf8'));
       const mtimeMs = statSync(file).mtimeMs;
@@ -60,14 +67,14 @@ export function readConfigJson(fileName: string): unknown {
 }
 
 /**
- * Writes [data] as JSON to `Music/BitChord/config/[fileName]`, falling back to
+ * Writes [data] as JSON to `Music/OpenBeats/config/[fileName]`, falling back to
  * `userData/config/[fileName]` when the Music folder is blocked (e.g. Windows
  * Controlled Folder Access). Logs instead of throwing into timer callbacks.
  */
 export function writeConfigJson(fileName: string, data: unknown): void {
   const payload = JSON.stringify(data, null, 2);
   let lastError: unknown;
-  for (const file of configPaths(fileName)) {
+  for (const file of writeConfigPaths(fileName)) {
     try {
       writeFileAtomic(file, payload);
       return;
@@ -75,5 +82,5 @@ export function writeConfigJson(fileName: string, data: unknown): void {
       lastError = error;
     }
   }
-  console.error(`BitChord: failed saving ${fileName}`, lastError);
+  console.error(`OpenBeats: failed saving ${fileName}`, lastError);
 }

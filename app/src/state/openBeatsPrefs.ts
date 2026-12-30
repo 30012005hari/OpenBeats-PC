@@ -306,12 +306,22 @@ export function applyAccentPreset(presetId: string): void {
   const root = document.documentElement;
   const preset = ACCENT_PRESETS.find((p) => p.id === presetId);
   if (!preset || preset.id === 'default') {
-    root.style.removeProperty('--keyColor');
-    root.style.removeProperty('--keyColor-rgb');
-    root.style.removeProperty('--keyColor-rollover');
-    root.style.removeProperty('--keyColor-pressed');
-    root.style.removeProperty('--keyColorBG');
-    root.style.removeProperty('--selectionColor');
+    for (const v of [
+      '--keyColor',
+      '--keyColor-rgb',
+      '--keyColor-rollover',
+      '--keyColor-pressed',
+      '--keyColorBG',
+      '--selectionColor',
+      '--color-key',
+      '--color-key-bg',
+      '--color-key-rollover',
+      '--color-key-pressed',
+      '--accent-soft',
+      '--accent-glow',
+    ]) {
+      root.style.removeProperty(v);
+    }
     return;
   }
   const isDark = root.dataset.theme === 'dark';
@@ -323,6 +333,13 @@ export function applyAccentPreset(presetId: string): void {
   root.style.setProperty('--keyColor-pressed', color);
   root.style.setProperty('--keyColorBG', color);
   root.style.setProperty('--selectionColor', color);
+  // Also override Tailwind v4 @theme tokens directly so every bg-key / text-key / ring-key updates live.
+  root.style.setProperty('--color-key', color);
+  root.style.setProperty('--color-key-bg', color);
+  root.style.setProperty('--color-key-rollover', color);
+  root.style.setProperty('--color-key-pressed', color);
+  root.style.setProperty('--accent-soft', `rgba(${rgb}, 0.16)`);
+  root.style.setProperty('--accent-glow', `rgba(${rgb}, 0.11)`);
 }
 
 export function applyVisualPrefs(prefs: PersistedPrefs): void {

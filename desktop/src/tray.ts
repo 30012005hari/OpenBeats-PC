@@ -280,7 +280,7 @@ export function buildTrayMenuTemplate(
     },
     { label: state.muted ? 'Unmute' : 'Mute', type: 'checkbox', checked: state.muted, click: () => callbacks.onAction('toggleMute') },
     { type: 'separator' },
-    { label: 'Open BitChord', click: callbacks.onShow },
+    { label: 'Open OpenBeats', click: callbacks.onShow },
   );
 
   if (callbacks.windowVisible) {
@@ -289,7 +289,7 @@ export function buildTrayMenuTemplate(
 
   items.push(
     { type: 'separator' },
-    { label: 'Quit BitChord', click: callbacks.onQuit },
+    { label: 'Quit OpenBeats', click: callbacks.onQuit },
   );
 
   return items;
@@ -599,8 +599,8 @@ export function closeToTray(window: BrowserWindow, event: Electron.Event): void 
     if (seen || process.platform !== 'win32' || !tray) return;
     tray.displayBalloon({
       iconType: 'info',
-      title: 'BitChord is still running',
-      content: 'Music keeps playing. Click the tray icon to bring BitChord back, or right-click it to quit.',
+      title: 'OpenBeats is still running',
+      content: 'Music keeps playing. Click the tray icon to bring OpenBeats back, or right-click it to quit.',
     });
     await settingsStore().set({ trayHintShown: true });
   })();

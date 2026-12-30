@@ -12,7 +12,7 @@ export const settingsUi = {
   /** The page title and its rows as one column, centred in the page. */
   centered: 'mx-auto max-w-[calc(640px+2*var(--body-gutter))]',
   body: 'mx-(--body-gutter) mt-5 mb-[120px] max-w-[640px]',
-  group: 'overflow-hidden rounded-[14px] bg-quinary shadow-[0_4px_20px_rgb(0_0_0/0.18)] ring-1 ring-white/10',
+  group: 'overflow-hidden rounded-[14px] bg-white/[0.045] backdrop-blur-xl shadow-[0_6px_28px_rgb(0_0_0/0.22)] ring-1 ring-white/[0.11]',
   sectionHeader: 'mx-4 mt-8 mb-2 type-subhead-emphasized uppercase text-secondary tracking-[0.12em] opacity-80',
   sectionHeaderFirst: 'mx-4 mt-0 mb-2 type-subhead-emphasized uppercase text-secondary tracking-[0.12em] opacity-80',
   footer: 'mx-4 mt-2 type-callout text-secondary',
@@ -52,7 +52,7 @@ export const settingsUi = {
   inlineLink: 'text-key',
 
   switch: [
-    'relative h-[22px] w-[38px] flex-none cursor-pointer appearance-none rounded-[11px] bg-quaternary transition-[background-color] duration-200 checked:bg-green',
+    'relative h-[22px] w-[38px] flex-none cursor-pointer appearance-none rounded-[11px] bg-quaternary transition-[background-color] duration-200 checked:bg-key',
     'after:absolute after:top-0.5 after:left-0.5 after:size-[18px] after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgb(0_0_0/0.3)] after:transition-[translate] after:duration-200 checked:after:translate-x-4',
   ].join(' '),
   input: field,

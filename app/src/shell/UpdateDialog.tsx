@@ -31,16 +31,16 @@ export function SoftwareUpdateHost() {
 }
 
 const INSTALL_HINT: Record<UpdateSnapshot['installKind'], string> = {
-  nsis: 'BitChord will close, update and open again.',
-  dmg: 'BitChord will close and open the installer. Drag BitChord into Applications to replace this version.',
-  appimage: 'BitChord will restart on the new version.',
+  nsis: 'OpenBeats will close, update and open again.',
+  dmg: 'OpenBeats will close and open the installer. Drag OpenBeats into Applications to replace this version.',
+  appimage: 'OpenBeats will restart on the new version.',
   deb: 'Your package installer will open to finish the update.',
 };
 
 export function UpdateDialog({ snapshot, onClose }: { snapshot: UpdateSnapshot; onClose: () => void }) {
   const update = snapshot.available!;
   const { download } = snapshot;
-  const name = `BitChord ${update.version}`;
+  const name = `OpenBeats ${update.version}`;
   const updates = desktop?.updates;
   const openRelease = () => void updates?.openRelease();
 

@@ -46,7 +46,7 @@ describe('configStore', () => {
     configSet({ theme: 'dark', volume: 0.8 });
     configFlush();
 
-    const disk = JSON.parse(readFileSync(join(musicDir, 'BitChord', 'config', 'settings.json'), 'utf8'));
+    const disk = JSON.parse(readFileSync(join(musicDir, 'OpenBeats', 'config', 'settings.json'), 'utf8'));
     expect(disk).toEqual({ theme: 'dark', volume: 0.8 });
     expect(configGet()).toEqual({ theme: 'dark', volume: 0.8 });
   });
@@ -81,9 +81,9 @@ describe('configStore', () => {
   });
 
   it('prefers the newer config file when both primary and fallback exist', async () => {
-    const primaryFile = join(musicDir, 'BitChord', 'config', 'settings.json');
+    const primaryFile = join(musicDir, 'OpenBeats', 'config', 'settings.json');
     const fallbackFile = join(userDataDir, 'config', 'settings.json');
-    mkdirSync(join(musicDir, 'BitChord', 'config'), { recursive: true });
+    mkdirSync(join(musicDir, 'OpenBeats', 'config'), { recursive: true });
     mkdirSync(join(userDataDir, 'config'), { recursive: true });
     writeFileSync(primaryFile, JSON.stringify({ theme: 'dark' }));
     writeFileSync(fallbackFile, JSON.stringify({ theme: 'light' }));
