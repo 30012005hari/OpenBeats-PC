@@ -171,7 +171,7 @@ const DEFAULT_SETTINGS: Settings = {
   automix: false,
   automixBars: 16,
   showNerdStats: false,
-  preferMusicOnly: false,
+  preferMusicOnly: true,
   syncSong: true,
 };
 
