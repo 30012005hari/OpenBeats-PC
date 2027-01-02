@@ -1252,7 +1252,13 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
     const upcoming = queue.slice(index + 1);
     if (!shuffle) {
       canonical = positions(queue);
-      const order = shuffledUpcomingOrder(upcoming.map((e) => e.tier));
+      const prevArtist = head[head.length - 1]?.track.artists[0]?.name ?? null;
+      const order = shuffledUpcomingOrder(
+        upcoming.map((e) => e.tier),
+        undefined,
+        upcoming.map((e) => e.track.artists[0]?.name ?? null),
+        prevArtist,
+      );
       set({ shuffle: true, queue: [...head, ...order.map((i) => upcoming[i]!)] });
     } else {
       // Back to the order the queue had, by section; tracks added since keep their place at the end.

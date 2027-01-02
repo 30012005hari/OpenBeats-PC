@@ -209,38 +209,113 @@ export function shuffled<T>(items: readonly T[], random: () => number = Math.ran
   return out;
 }
 
+/** Normalized primary artist key for spacing repeat artists apart during shuffle. */
+export function primaryArtistKey(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw
+    .split(/[,&;×]/)
+    .at(0)
+    ?.replace(/\s+(feat\.?|ft\.?).*$/i, '')
+    .trim()
+    .toLowerCase();
+  return cleaned || null;
+}
+
+/**
+ * Jittered artist-spread shuffle: shuffles each artist's own tracks, places
+ * each artist evenly across [0, 1] with jitter, and runs an anti-clump pass so
+ * consecutive tracks avoid sharing the same primary artist whenever possible.
+ */
+export function smartShuffled<T>(
+  items: readonly T[],
+  artistOf: (item: T) => string | null | undefined,
+  avoidArtistFirst: string | null = null,
+  random: () => number = Math.random,
+): T[] {
+  if (items.length <= 1) return [...items];
+  const groups = new Map<string, T[]>();
+  items.forEach((item, idx) => {
+    const key = primaryArtistKey(artistOf(item)) ?? `__unknown_${idx}`;
+    const list = groups.get(key);
+    if (list) list.push(item);
+    else groups.set(key, [item]);
+  });
+  const placed: Array<{ pos: number; key: string; item: T }> = [];
+  for (const [key, group] of groups) {
+    const mixed = shuffled(group, random);
+    const n = mixed.length;
+    for (let i = 0; i < n; i++) {
+      placed.push({ pos: (i + 0.15 + random() * 0.7) / n, key, item: mixed[i]! });
+    }
+  }
+  placed.sort((a, b) => a.pos - b.pos);
+  const out: T[] = [];
+  let lastArtist = primaryArtistKey(avoidArtistFirst);
+  while (placed.length > 0) {
+    let pick = -1;
+    if (lastArtist !== null) {
+      for (let i = 0; i < placed.length; i++) {
+        if (placed[i]!.key !== lastArtist) {
+          pick = i;
+          break;
+        }
+      }
+    }
+    if (pick < 0) pick = 0;
+    const chosen = placed.splice(pick, 1)[0]!;
+    lastArtist = chosen.key;
+    out.push(chosen.item);
+  }
+  return out;
+}
+
 /** Never an unchanged order when two or more can move: an identity shuffle reads as the tap being ignored. */
 export function avoidIdentityShuffle(original: readonly number[], shuffledOrder: number[]): number[] {
   if (original.length <= 1 || shuffledOrder.some((v, i) => v !== original[i])) return shuffledOrder;
   return [...shuffledOrder.slice(1), shuffledOrder[0]!];
 }
 
+const entryArtist = (entry: QueueEntry): string | null => entry.track.artists[0]?.name ?? null;
+
 /**
  * A queue started with shuffle on: the picked track leads, the user's queue
- * stays in order behind it, the context and AutoPlay are each shuffled.
+ * stays in order behind it, the context and AutoPlay are each smart-shuffled.
  */
 export function shuffledStartingOrder(entries: readonly QueueEntry[], startIndex: number, random?: () => number): QueueEntry[] {
   if (!entries.length) return [];
   const at = Math.min(Math.max(startIndex, 0), entries.length - 1);
+  const start = entries[at]!;
+  const startArtist = entryArtist(start);
   const rest = entries.filter((_, i) => i !== at);
-  return [
-    entries[at]!,
-    ...rest.filter((e) => e.tier === 'user'),
-    ...shuffled(rest.filter((e) => e.tier === 'context'), random),
-    ...shuffled(rest.filter((e) => e.tier === 'autoplay'), random),
-  ];
+  const user = rest.filter((e) => e.tier === 'user');
+  const context = smartShuffled(rest.filter((e) => e.tier === 'context'), entryArtist, startArtist, random);
+  const tailArtist = entryArtist(context[context.length - 1] ?? start);
+  const autoplay = smartShuffled(rest.filter((e) => e.tier === 'autoplay'), entryArtist, tailArtist, random);
+  return [start, ...user, ...context, ...autoplay];
 }
 
 /** Shuffle applied to what is still to come, as a permutation of [upcoming]: the user queue never moves. */
-export function shuffledUpcomingOrder(upcoming: readonly QueueTier[], random?: () => number): number[] {
+export function shuffledUpcomingOrder(
+  upcoming: readonly QueueTier[],
+  random?: () => number,
+  artists?: readonly (string | null | undefined)[],
+  previousArtist?: string | null,
+): number[] {
   const of = (tier: QueueTier) => range(0, upcoming.length).filter((i) => upcoming[i] === tier);
+  const user = of('user');
   const context = of('context');
   const autoplay = of('autoplay');
-  return [
-    ...of('user'),
-    ...avoidIdentityShuffle(context, shuffled(context, random)),
-    ...avoidIdentityShuffle(autoplay, shuffled(autoplay, random)),
-  ];
+  const artistOf = (i: number) => (artists ? artists[i] : null);
+  const shuffledContext = artists
+    ? avoidIdentityShuffle(context, smartShuffled(context, artistOf, user.length === 0 ? previousArtist ?? null : null, random))
+    : avoidIdentityShuffle(context, shuffled(context, random));
+  const tailArtist = artists
+    ? (shuffledContext.length ? artistOf(shuffledContext[shuffledContext.length - 1]!) : previousArtist ?? null)
+    : null;
+  const shuffledAutoplay = artists
+    ? avoidIdentityShuffle(autoplay, smartShuffled(autoplay, artistOf, tailArtist, random))
+    : avoidIdentityShuffle(autoplay, shuffled(autoplay, random));
+  return [...user, ...shuffledContext, ...shuffledAutoplay];
 }
 
 /** Puts restored upcoming rows back in their sections (user, context, AutoPlay), keeping their order within each. */
