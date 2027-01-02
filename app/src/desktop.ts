@@ -293,7 +293,13 @@ export interface AvailableUpdate {
 
 export type UpdateDownload =
   | { state: 'idle' }
-  | { state: 'downloading'; fraction: number | null }
+  | {
+      state: 'downloading';
+      fraction: number | null;
+      bytesReceived?: number;
+      totalBytes?: number | null;
+      bytesPerSec?: number;
+    }
   | { state: 'ready' }
   | { state: 'failed'; message: string };
 

@@ -89,6 +89,23 @@ export function UpdateDialog({ snapshot, onClose }: { snapshot: UpdateSnapshot; 
     );
 
   const fraction = download.state === 'downloading' ? download.fraction : null;
+  const speedText =
+    download.state === 'downloading' && download.bytesReceived && download.bytesReceived > 0
+      ? (() => {
+          const mb = (b: number) => `${(b / (1024 * 1024)).toFixed(1)} MB`;
+          const parts = [
+            download.totalBytes ? `${mb(download.bytesReceived)} / ${mb(download.totalBytes)}` : mb(download.bytesReceived),
+          ];
+          if (download.bytesPerSec && download.bytesPerSec > 1024) {
+            parts.push(`${mb(download.bytesPerSec)}/s`);
+            if (download.totalBytes && download.totalBytes > download.bytesReceived) {
+              const etaSec = Math.ceil((download.totalBytes - download.bytesReceived) / download.bytesPerSec);
+              parts.push(etaSec >= 60 ? `~${Math.ceil(etaSec / 60)}m left` : `~${etaSec}s left`);
+            }
+          }
+          return parts.join(' · ');
+        })()
+      : null;
 
   return (
     <Dialog role="alertdialog" title="Software Update" description={message} onClose={onClose} actions={actions}>
@@ -109,6 +126,7 @@ export function UpdateDialog({ snapshot, onClose }: { snapshot: UpdateSnapshot; 
               />
             )}
           </div>
+          {speedText && <p className="type-footnote text-secondary tabular-nums">{speedText}</p>}
           {download.state === 'failed' && <p className="type-footnote text-destructive">{download.message}</p>}
         </div>
       )}

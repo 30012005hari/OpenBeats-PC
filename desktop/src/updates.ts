@@ -26,7 +26,13 @@ import { LATEST_RELEASE_API, RELEASES_PAGE, readRelease, tagNamesVersion, UPDATE
 
 export type UpdateDownload =
   | { state: 'idle' }
-  | { state: 'downloading'; fraction: number | null }
+  | {
+      state: 'downloading';
+      fraction: number | null;
+      bytesReceived?: number;
+      totalBytes?: number | null;
+      bytesPerSec?: number;
+    }
   | { state: 'ready' }
   | { state: 'failed'; message: string };
 
@@ -174,6 +180,7 @@ async function startDownload(): Promise<void> {
     const hash = createHash('sha256');
     const reader = response.body.getReader();
     let written = 0;
+    const startedAt = Date.now();
     let lastReport = 0;
     for (;;) {
       resetIdle();
@@ -184,9 +191,16 @@ async function startDownload(): Promise<void> {
       written += value.byteLength;
       if (!out.write(value)) await once(out, 'drain');
       const now = Date.now();
-      if (total && now - lastReport >= PROGRESS_INTERVAL_MS) {
+      if (now - lastReport >= PROGRESS_INTERVAL_MS) {
         lastReport = now;
-        setDownload({ state: 'downloading', fraction: Math.min(written / total, 1) });
+        const elapsedSec = Math.max((now - startedAt) / 1000, 0.2);
+        setDownload({
+          state: 'downloading',
+          fraction: total ? Math.min(written / total, 1) : null,
+          bytesReceived: written,
+          totalBytes: total,
+          bytesPerSec: written / elapsedSec,
+        });
       }
     }
     if (idleTimer) clearTimeout(idleTimer);
